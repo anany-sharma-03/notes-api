@@ -1,15 +1,22 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from typing import Generator
 
-DATABASE_URL = "postgresql://postgres:1234@localhost:5432/notes_api"
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+DATABASE_URL = "postgresql://postgres:pass@localhost:5432/notes_api"
+
+
 engine = create_engine(DATABASE_URL)
 
+
 SessionLocal = sessionmaker(bind=engine)
+
 
 class Base(DeclarativeBase):
     pass
 
-def get_db():
+
+def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
         yield db

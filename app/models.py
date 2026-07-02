@@ -3,6 +3,7 @@ from sqlalchemy.orm import Mapped,mapped_column,relationship
 from app.database import Base
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer,String
 
+
 class Note(Base):
     __tablename__ = "notes"
     id : Mapped[int] = mapped_column(Integer,primary_key=True)
@@ -13,6 +14,7 @@ class Note(Base):
     is_archived : Mapped[bool] = mapped_column(Boolean,default=False)
     category_id : Mapped[int] = mapped_column(Integer,ForeignKey("categories.id"))
     category : Mapped["Category"] = relationship(back_populates="notes")
+
 
 class Category(Base):
     __tablename__ = 'categories'

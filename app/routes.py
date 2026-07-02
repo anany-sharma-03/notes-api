@@ -1,5 +1,3 @@
-from typing import Optional
-
 from fastapi import APIRouter, Depends, HTTPException,Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -9,7 +7,8 @@ from app.schemas import CategoryCreate, CategoryResponse, NoteCreate, NoteRespon
 
 router = APIRouter()
 
-@router.post("/notes",response_model=NoteResponse)
+
+@router.post("/notes",response_model=NoteResponse,status_code=201)
 def post_note(note:NoteCreate,db:Session = Depends(get_db)):
         category = db.get(Category, note.category_id)
         if category is None:
@@ -31,7 +30,12 @@ def get_notes(
     limit : int = Query(default=20,ge=1,le=100),
     offset : int = Query(default=0,ge=0),
     db: Session = Depends(get_db)):
-    query = select(Note).where(Note.is_archived.is_(False)).order_by(Note.created_at.desc()).limit(limit).offset(offset)
+    query = (select(Note)
+             .where(Note.is_archived.is_(False)).
+             order_by(Note.created_at.desc()).
+             limit(limit)
+             .offset(offset)
+    )
     if search:
         query = query.where(
             Note.title.ilike(f"%{search}%")
@@ -60,7 +64,7 @@ def update_note(id:int,update_detail:NoteUpdate,db:Session = Depends(get_db)):
 @router.delete("/notes/{id}")
 def delete_note(id:int,db:Session = Depends(get_db)):
     note = db.get(Note,id)
-    if note is None:
+    if note is None or note.is_archived:
         raise HTTPException(status_code=404,detail="Note not found")
     note.is_archived = True
     db.commit()
@@ -68,7 +72,7 @@ def delete_note(id:int,db:Session = Depends(get_db)):
         "message" : "Note Archived successfully"
     }
 
-@router.post("/categories")
+@router.post("/categories",status_code=201)
 def create_category(category : CategoryCreate,db:Session = Depends(get_db)):
     category_db = Category(
         name = category.name
