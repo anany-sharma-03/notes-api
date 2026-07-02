@@ -173,4 +173,4 @@ http://127.0.0.1:8000/redoc
 
 **Anany Sharma**
 
-Built as part of my backend development learning journey using FastAPI and PostgreSQL.
+Built as part of my backend development learning journey using FastAPI and PostgreSQL."# notes-api" 
